@@ -291,6 +291,50 @@ Description:    My cool package"""
     assert message.get_payload() == "My cool package\n\n\n"
 
 
+def test_convert_pkg_info_with_description_in_body() -> None:
+    pkginfo = """\
+Metadata-Version: 2.4
+Name: Sampledist
+Version: 1.0.0
+Description-Content-Type: text/markdown
+
+Sample Distribution
+===================
+
+Test description
+"""
+    message = Message()
+    convert_pkg_info(pkginfo, message)
+    assert message.get_all("Description-Content-Type") == ["text/markdown"]
+    assert message.get_payload() == (
+        "Sample Distribution\n===================\n\nTest description\n"
+    )
+
+
+@pytest.mark.parametrize(
+    "pkginfo, expected",
+    [
+        pytest.param(
+            "Metadata-Version: 1.1\nName: a\nVersion: 1\n"
+            "Description: Hello\n        world\n\n\n",
+            "Hello\nworld\n\n",
+            id="multiline",
+        ),
+        pytest.param(
+            "Metadata-Version: 2.1\nName: a\nVersion: 1\nDescription: Hello\n\n\n\n",
+            "Hello\n\n\n",
+            id="oneline",
+        ),
+    ],
+)
+def test_convert_pkg_info_description_header_with_blank_body(
+    pkginfo: str, expected: str
+) -> None:
+    message = Message()
+    convert_pkg_info(pkginfo, message)
+    assert message.get_payload() == expected
+
+
 def test_convert_pkg_info_uses_lowest_compatible_metadata_version() -> None:
     pkginfo = """\
 Metadata-Version: 1.1

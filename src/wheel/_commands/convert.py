@@ -93,6 +93,11 @@ def convert_pkg_info(pkginfo: str, metadata: Message) -> None:
         else:
             metadata.add_header(key, value)
 
+    # Metadata 2.1+ may carry the description in the message body instead
+    body = parsed_message.get_payload()
+    if body.strip():
+        metadata.set_payload(body)
+
     metadata.replace_header(
         "Metadata-Version",
         _compatible_metadata_version(metadata_version),
